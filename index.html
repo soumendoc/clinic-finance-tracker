@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Finance Tracker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #3498db;
+        }
+        .input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        .amount-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .summary-section {
+            margin: 40px 0;
+            padding: 25px;
+            background: #e8f4fc;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .summary-card.income {
+            border-top: 4px solid #27ae60;
+        }
+        .summary-card.expense {
+            border-top: 4px solid #e74c3c;
+        }
+        .summary-card.profit {
+            border-top: 4px solid #f39c12;
+        }
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        .summary-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        .action-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .action-btn:hover {
+            background: #c0392b;
+        }
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .filters select {
+            width: auto;
+            min-width: 200px;
+        }
+        .profit-positive {
+            color: #27ae60;
+        }
+        .profit-negative {
+            color: #e74c3c;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        @media (max-width: 768px) {
+            .amount-inputs {
+                grid-template-columns: 1fr;
+            }
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏥 Clinic Finance Tracker</h1>
+        
+        <div class="input-section">
+            <h2>➕ Add Monthly Record</h2>
+            <div class="form-group">
+                <label for="monthSelect">Month & Year</label>
+                <select id="monthSelect">
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="yearInput">Year</label>
+                <input type="number" id="yearInput" min="2000" max="2100">
+            </div>
+            <div class="form-group">
+                <label>Amounts ($)</label>
+                <div class="amount-inputs">
+                    <div>
+                        <label for="incomeInput">Total Income</label>
+                        <input type="number" id="incomeInput" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                    <div>
+                        <label for="expenseInput">Total Expenses</label>
+                        <input type="number" id="expenseInput" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+            </div>
+            <button id="addRecordBtn">Add Record</button>
+        </div>
+
+        <div class="summary-section">
+            <h2>📊 Financial Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-card income">
+                    <div class="summary-label">Total Income</div>
+                    <div class="summary-value" id="totalIncome">$0.00</div>
+                </div>
+                <div class="summary-card expense">
+                    <div class="summary-label">Total Expenses</div>
+                    <div class="summary-value" id="totalExpenses">$0.00</div>
+                </div>
+                <div class="summary-card profit">
+                    <div class="summary-label">Net Profit</div>
+                    <div class="summary-value" id="netProfit">$0.00</div>
+                </div>
+                <div class="summary-card profit">
+                    <div class="summary-label">Records Count</div>
+                    <div class="summary-value" id="recordsCount">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <select id="filterYear">
+                <option value="">All Years</option>
+            </select>
+            <select id="filterMonth">
+                <option value="">All Months</option>
+                <option value="January">January</option>
+                <option value="February">February</option>
+                <option value="March">March</option>
+                <option value="April">April</option>
+                <option value="May">May</option>
+                <option value="June">June</option>
+                <option value="July">July</option>
+                <option value="August">August</option>
+                <option value="September">September</option>
+                <option value="October">October</option>
+                <option value="November">November</option>
+                <option value="December">December</option>
+            </select>
+        </div>
+
+        <h2>📋 Monthly Records</h2>
+        <table id="recordsTable">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Year</th>
+                    <th>Income ($)</th>
+                    <th>Expenses ($)</th>
+                    <th>Profit ($)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="recordsBody">
+                <tr>
+                    <td colspan="6" class="no-data">No records yet. Add your first record above!</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Initialize data from localStorage or empty array
+        let clinicRecords = [];
+        try {
+            const storedRecords = localStorage.getItem('clinicFinanceRecords');
+            if (storedRecords) {
+                clinicRecords = JSON.parse(storedRecords);
+            }
+        } catch (e) {
+            console.error("Error loading records from localStorage:", e);
+            clinicRecords = [];
+        }
+        
+        // DOM Elements
+        const monthSelect = document.getElementById('monthSelect');
+        const yearInput = document.getElementById('yearInput');
+        const incomeInput = document.getElementById('incomeInput');
+        const expenseInput = document.getElementById('expenseInput');
+        const addRecordBtn = document.getElementById('addRecordBtn');
+        const recordsBody = document.getElementById('recordsBody');
+        const totalIncomeEl = document.getElementById('totalIncome');
+        const totalExpensesEl = document.getElementById('totalExpenses');
+        const netProfitEl = document.getElementById('netProfit');
+        const recordsCountEl = document.getElementById('recordsCount');
+        const filterYear = document.getElementById('filterYear');
+        const filterMonth = document.getElementById('filterMonth');
+
+        // Set current year as default
+        const currentYear = new Date().getFullYear();
+        yearInput.value = currentYear;
+
+        // Initialize the app
+        function initApp() {
+            renderRecords();
+            updateSummary();
+            populateYearFilter();
+        }
+
+        // Add new record
+        addRecordBtn.addEventListener('click', function() {
+            const month = monthSelect.value;
+            const year = parseInt(yearInput.value);
+            const income = parseFloat(incomeInput.value) || 0;
+            const expense = parseFloat(expenseInput.value) || 0;
+            
+            if (!month || !year) {
+                alert('Please select both month and year');
+                return;
+            }
+            
+            if (income < 0 || expense < 0) {
+                alert('Income and expenses cannot be negative');
+                return;
+            }
+            
+            // Check if record for this month/year already exists
+            const existingIndex = clinicRecords.findIndex(record => 
+                record.month === month && record.year === year
+            );
+            
+            if (existingIndex >= 0) {
+                if (!confirm('A record for this month already exists. Do you want to update it?')) {
+                    return;
+                }
+                // Update existing record
+                clinicRecords[existingIndex] = {
+                    id: clinicRecords[existingIndex].id,
+                    month,
+                    year,
+                    income,
+                    expense,
+                    dateAdded: new Date().toISOString()
+                };
+            } else {
+                // Add new record
+                clinicRecords.push({
+                    id: Date.now(),
+                    month,
+                    year,
+                    income,
+                    expense,
+                    dateAdded: new Date().toISOString()
+                });
+            }
+            
+            // Save to localStorage
+            saveRecords();
+            
+            // Reset form
+            incomeInput.value = '';
+            expenseInput.value = '';
+            
+            // Refresh display
+            renderRecords();
+            updateSummary();
+            populateYearFilter();
+        });
+
+        // Save records to localStorage
+        function saveRecords() {
+            try {
+                localStorage.setItem('clinicFinanceRecords', JSON.stringify(clinicRecords));
+            } catch (e) {
+                console.error("Error saving to localStorage:", e);
+                alert("Could not save data to browser storage. Your data may not persist after refreshing.");
+            }
+        }
+
+        // Render records table
+        function renderRecords() {
+            const filteredRecords = getFilteredRecords();
+            
+            if (filteredRecords.length === 0) {
+                recordsBody.innerHTML = '<tr><td colspan="6" class="no-data">No records found for selected filte$</td></tr>';
+                return;
+            }
+            
+            // Sort records by year and month
+            const sortedRecords = filteredRecords.sort((a, b) => {
+                const months = ["January", "February", "March", "April", "May", "June", 
+                               "July", "August", "September", "October", "November", "December"];
+                const yearDiff = b.year - a.year;
+                if (yearDiff !== 0) return yearDiff;
+                return months.indexOf(b.month) - months.indexOf(a.month);
+            });
+            
+            recordsBody.innerHTML = sortedRecords.map(record => {
+                const profit = record.income - record.expense;
+                const profitClass = profit >= 0 ? 'profit-positive' : 'profit-negative';
+                
+                return `
+                    <tr>
+                        <td>${record.month}</td>
+                        <td>${record.year}</td>
+                        <td>$${record.income.toFixed(2)}</td>
+                        <td>$${record.expense.toFixed(2)}</td>
+                        <td class="${profitClass}">$${profit.toFixed(2)}</td>
+                        <td>
+                            <button class="action-btn" onclick="handleDelete(${record.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Get filtered records based on filters
+        function getFilteredRecords() {
+            let filtered = [...clinicRecords];
+            
+            if (filterYear.value) {
+                filtered = filtered.filter(record => record.year.toString() === filterYear.value);
+            }
+            
+            if (filterMonth.value) {
+                filtered = filtered.filter(record => record.month === filterMonth.value);
+            }
+            
+            return filtered;
+        }
+
+        // Delete record
+        function handleDelete(id) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                clinicRecords = clinicRecords.filter(record => record.id !== id);
+                saveRecords();
+                renderRecords();
+                updateSummary();
+                populateYearFilter();
+            }
+        }
+
+        // Update summary statistics
+        function updateSummary() {
+            const filteredRecords = getFilteredRecords();
+            
+            const totalIncome = filteredRecords.reduce((sum, record) => sum + record.income, 0);
+            const totalExpenses = filteredRecords.reduce((sum, record) => sum + record.expense, 0);
+            const netProfit = totalIncome - totalExpenses;
+            const recordsCount = filteredRecords.length;
+            
+            totalIncomeEl.textContent = `$${totalIncome.toFixed(2)}`;
+            totalExpensesEl.textContent = `$${totalExpenses.toFixed(2)}`;
+            netProfitEl.textContent = `$${netProfit.toFixed(2)}`;
+            if (netProfit >= 0) {
+                netProfitEl.className = 'summary-value profit-positive';
+            } else {
+                netProfitEl.className = 'summary-value profit-negative';
+            }
+            recordsCountEl.textContent = recordsCount;
+        }
+
+        // Populate year filter dropdown
+        function populateYearFilter() {
+            filterYear.innerHTML = '<option value="">All Years</option>';
+            
+            const years = [...new Set(clinicRecords.map(record => record.year))].sort((a, b) => b - a);
+            
+            yea$forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                filterYear.appendChild(option);
+            });
+        }
+
+        // Event listeners for filters
+        filterYear.addEventListener('change', function() {
+            renderRecords();
+            updateSummary();
+        });
+
+        filterMonth.addEventListener('change', function() {
+            renderRecords();
+            updateSummary();
+        });
+
+        // Initialize app when page loads
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>
